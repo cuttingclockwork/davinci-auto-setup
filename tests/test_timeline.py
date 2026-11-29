@@ -932,6 +932,25 @@ def test_binaries_without_file_global(yt, only_here, monkeypatch):
     assert folders and all('Scripts' in str(f) for f in folders)
 
 
+def test_script_folders_windows_paths(yt, tmp_path, monkeypatch):
+    """Resolve's scripting README: %APPDATA%\\...\\Support\\Fusion\\Scripts, but %PROGRAMDATA%\\...\\Fusion\\Scripts."""
+    monkeypatch.delitem(yt.__dict__, '__file__')
+    monkeypatch.setattr(yt, 'IS_WINDOWS', True)
+    monkeypatch.setenv('APPDATA', str(tmp_path / 'Roaming'))
+    monkeypatch.setenv('ProgramData', str(tmp_path / 'ProgramData'))
+    resolve = Path('Blackmagic Design') / 'DaVinci Resolve'
+    assert yt.script_folders() == [
+        tmp_path / 'Roaming' / resolve / 'Support' / 'Fusion' / 'Scripts' / 'Utility',
+        tmp_path / 'ProgramData' / resolve / 'Fusion' / 'Scripts' / 'Utility',
+    ]
+    monkeypatch.delenv('APPDATA')
+    monkeypatch.setenv('ProgramData', '')
+    assert yt.script_folders() == [
+        Path.home() / 'AppData' / 'Roaming' / resolve / 'Support' / 'Fusion' / 'Scripts' / 'Utility',
+        Path(r'C:\ProgramData') / resolve / 'Fusion' / 'Scripts' / 'Utility',
+    ]
+
+
 def test_binaries_ffmpeg_folder_must_hold_both(yt, tmp_path, monkeypatch):
     fake_tool(tmp_path / 'ffmpeg')
     monkeypatch.setattr(yt, 'FFMPEG_FOLDER', str(tmp_path))

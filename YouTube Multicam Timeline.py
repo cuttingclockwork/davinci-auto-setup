@@ -28,7 +28,7 @@ import sys
 import traceback
 import xml.etree.ElementTree as ET
 
-VERSION = '1.0.1'  # https://github.com/cuttingclockwork/davinci-auto-setup
+VERSION = '1.0.2'  # https://github.com/cuttingclockwork/davinci-auto-setup
 
 # ---------------------------------------------------------------------------
 # SETTINGS: the only part most people need to change.
@@ -446,10 +446,11 @@ def script_folders():
     if here:
         folders.append(Path(here).resolve().parent)
     if IS_WINDOWS:
-        roots = [Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming'),
-                 Path(os.environ.get('ProgramData') or r'C:\ProgramData')]
-        folders += [r / 'Blackmagic Design' / 'DaVinci Resolve' / 'Support' / 'Fusion' / 'Scripts' / 'Utility'
-                    for r in roots]
+        # Resolve's scripting README: the per-user folder has 'Support', the all-users folder has not.
+        user = Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming')
+        everyone = Path(os.environ.get('ProgramData') or r'C:\ProgramData')
+        folders += [user / 'Blackmagic Design' / 'DaVinci Resolve' / 'Support' / 'Fusion' / 'Scripts' / 'Utility',
+                    everyone / 'Blackmagic Design' / 'DaVinci Resolve' / 'Fusion' / 'Scripts' / 'Utility']
     else:
         folders += [base / 'Library' / 'Application Support' / 'Blackmagic Design' / 'DaVinci Resolve' / 'Fusion'
                     / 'Scripts' / 'Utility' for base in (Path.home(), Path('/'))]

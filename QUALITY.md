@@ -4,6 +4,20 @@
 
 This file records the checks behind each release.
 
+## 1.0.2 (29 November 2026): Windows script folder and missing Utility folder
+
+**Found by** Antigravity's fact check of an answer to a viewer's question about FFmpeg on Windows (29 November 2026).
+
+**Fixes:** `script_folders()` in the four timeline scripts now uses `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Fusion\Scripts\Utility` for all users (no `Support`), as in Resolve's scripting README (Developer/Scripting/README.md, "Windows: All users"). The per-user folder (`%APPDATA%\…\Support\Fusion\Scripts\Utility`) and the Modules folder (`%PROGRAMDATA%\…\Support\Developer\Scripting\Modules`, same README) were already right and are unchanged. README, Installation: what to do when the `Utility` folder doesn't exist yet (macOS and Windows).
+
+**Automatic checks:** 150 tests pass (new: `test_script_folders_windows_paths`, with and without `APPDATA`/`ProgramData`). Ruff (F, E9, B, PLE, PLW) and Bandit (medium/high): the same notes as before, nothing new.
+
+**Antigravity review:** Antigravity (read-only, 29 November 2026; `github/reviews/davinci-auto-setup-1.0.2-antigravity.md`, not published): 9.0/10, no blocking points, one important and three small. All handled:
+1. *(important)* This section, `VERSION` and the CHANGELOG date were still missing. This section is added; `VERSION = '1.0.2'` and the date are set.
+2. *(small)* "skip `Scripts` if it's already there" could be read as putting `Utility` straight into `Fusion`. Reworded: open `Scripts` if it's already there.
+3. *(small)* The fallback without `APPDATA` or `ProgramData` was not tested. Added to the test.
+4. *(small)* The CHANGELOG intro said "Windows fixes", but the README note covers macOS too. Now "setup fixes", and the CHANGELOG says Windows is not tested live.
+
 ## 1.0.1, replaced (19 November 2026): sync fixes
 
 **Found by** Cutting Clockwork's own test on a real multi-day shoot (Sony A7 IV with Rec Run timecode, iPhone 16 Pro with the Blackmagic Camera app, 129 clips over about ten days, long stretches of sanding and sawing), measured by Antigravity on the timeline and in the source audio.

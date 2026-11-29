@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2 — 2026-11-29
+
+Two small setup fixes, found while answering a viewer's question about FFmpeg on Windows.
+
+- **ffmpeg and ffprobe in the all-users script folder are now found on Windows.** The four timeline scripts looked in `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility`, but Resolve's own scripting documentation gives `%PROGRAMDATA%\Blackmagic Design\DaVinci Resolve\Fusion\Scripts` (no `Support`) for all users. The per-user folder in `%APPDATA%` (with `Support`) was already right.
+- **README, Installation:** what to do when the `Utility` folder doesn't exist yet (macOS and Windows): open the `Fusion` folder and create `Scripts` with `Utility` inside it.
+
+**Tested:** 150 automated tests (new: the Windows script folders, also when `APPDATA` or `ProgramData` is missing). Windows itself is still not tested live.
+
 ## 1.0.1 — 2026-11-18, replaced on 2026-11-19
 
 Sync fixes in the four timeline scripts, found on a real shoot over several days (Sony A7 IV with Rec Run timecode, iPhone 16 Pro with the Blackmagic Camera app, 129 clips, a lot of sanding and sawing noise). The first 1.0.1 of 18 November changed only the documentation; this release replaces it.

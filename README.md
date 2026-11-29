@@ -49,6 +49,8 @@ The fifth script, **Export for AI Review**, turns the timeline you are editing i
      In Finder, choose **Go › Go to Folder…** and paste this path.
    - **Windows:** `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\`
      Paste this path into File Explorer's address bar.
+
+   If Finder or File Explorer says the folder doesn't exist, open the `Fusion` folder in that path instead (macOS: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion`; Windows: `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion`) create a folder `Scripts` (or open it if it's already there), and create a folder `Utility` inside it.
 3. Restart Resolve. The scripts now appear under **Workspace › Scripts**. Copy only the ones you want.
 
 To update, replace the files with the new version. Your settings live at the top of each script, so copy them over first.
