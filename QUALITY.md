@@ -4,6 +4,22 @@
 
 This file records the checks behind each release.
 
+## 1.0.3 (2027-01-02): safety, sync, audio, FCPXML multicam verification, repo cleanup
+
+**Scope:** focused clean release built from the proven 1.0.2 base with all real-world bugfixes from the full code review, without `Export for AI Review.py` (removed as an unrelated utility) and without slow 4 kHz / exhaustive rival-crawling overhead.
+
+**Key fixes verified:**
+- **Existing work:** untitled projects with subbins/clips or unreadable counts stop before creating a new project; `PROJECT_LIBRARY` setting and mid-run library/project-switch guard.
+- **Sync:** bounded competing-clock rival check (`RIVAL_CLUSTERS = 8`, `WAVEFORM_CHECKS = 15`), proven-day multi-clip balance so isolated machine noise does not break a full shoot day, continuous recorder skipping re-checks of its own confirmed position across 16+ clips, audio/video start-offset alignment, clock-drift reporting on overlaps ≥ 4 min, duplicate camera-model separation, silent-camera warning, unreadable video clip survival for recorders.
+- **Sound:** quarter-second loudness muting (also after digital silence), two-microphone stereo/dual-mono preservation, lossless cross-fps audio cutting and full recorder overlap framing (including 24 fps WAV on 25/50 fps timelines), cached `check_heard` verification.
+- **Files, verification & privacy:** cross-extension proxy recognition and fallback, full `filecmp` duplicate check, FCPXML multicam verification supporting Resolve 21.2.2's `Angle ` prefix, privacy-safe `(to share)` report with coded cameras/clips and no original file names, paths, library names or serial numbers, Python 3.9 compatibility.
+
+**Live DaVinci Resolve Studio 21.2.2.9 benchmark (macOS, side-by-side vs 1.0.2):**
+- 2-day workshop shoot (257 landscape clips, 2 multicams, heavy sanding/sawing): 257/257 multicam clips verified via FCPXML (152 + 105), 163/163 sync matches identical to 1.0.2 (0 clips shifted > 1 frame), automatic audio muting active on both days (only 1 isolated clip in per-clip doubt), 12+ min silent Sony microphone stretches automatically rescued with iPhone audio, 13 iPhone +0.02 s offsets aligned, 5 stereo Sony clips preserved.
+- 2-camera + separate WAV recorder (`REC_001.wav`, 47 s clock offset): `YouTube Multicam Timeline.py` (8.2 s, 2/2 multicam verified, recorder chosen as main audio) and `YouTube Timeline.py` (6.6 s), 0 missing audio frames.
+
+**Automatic checks & external review:** 241 automated tests pass on Python 3.15 (`pytest`) and focused 1.0.3 regression suite (11 tests) passes on Python 3.9 (`/usr/bin/python3 -B`); `ruff check --select F,E9,W` 0 issues; `bandit -ll` 0 High (same 8 known Medium `B314` `ET.parse` on local Resolve/Sony XML). Reviewed by GPT-6.3 Astra (`high`, read-only, two rounds: `publiek-auto-setup-clean103-v1-astra.md` & `v2-astra.md`): 1 blocking privacy finding (`FILE NAMES` removed from `(to share)`), 2 important audio findings (16-clip continuous recorder budget & 24→25/50 fps WAV final frame) and 5 small findings — all verified resolved in round 2 (one narrow post-alignment edge case documented in internal restpunten). Windows itself is still not tested live.
+
 ## 1.0.2 (29 November 2026): Windows script folder and missing Utility folder
 
 **Found by** Antigravity's fact check of an answer to a viewer's question about FFmpeg on Windows (29 November 2026).

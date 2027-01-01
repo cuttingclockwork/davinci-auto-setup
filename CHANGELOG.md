@@ -1,5 +1,50 @@
 # Changelog
 
+## 1.0.3 — 2027-01-02
+
+Fixes after a full code review and live DaVinci Resolve Studio 21.2.2 testing on real multi-camera shoots. The main rules: a clip in doubt stays at its best sound match and gets a warning, sound is only muted when the measurements give a reason to, and what couldn't be measured is in the report.
+
+**Repo cleanup**
+
+- **`Export for AI Review.py` removed from this repo.** It is an unrelated utility for AI review exports; this repository now focuses strictly on the four timeline and multicam setup scripts.
+
+**Your existing work**
+
+- **An untitled project with footage or bins in it is never left behind.** The timeline scripts only looked for a timeline and clips in the main bin. Now they stop and ask you to save the project first, also when Resolve doesn't give a clear answer.
+- **Switching projects during the analysis is safe.** The script checks the open library and project again right before it saves or creates anything, and stops if they changed.
+- **New setting `PROJECT_LIBRARY` in the four timeline scripts.** Fill in the name of a project library (*Project Manager › Project Libraries*) and the script stops when another library is open: right at the start, before it asks for the footage folder, and again before it saves or creates anything. Empty (the default) works as before.
+
+**Sync**
+
+- **The same music in two takes** could put a camera or a recorder in the wrong take without a word. The script now checks the strongest competing clock clusters from the wide loudness search with bounded 1 kHz waveform checks. When a competing position at least 3 seconds away confirms, affected clips stay at their best sound match, get named in the report with the distance to the other place, and mute nothing. On a well-proven shoot day (at least 10 other waveform-confirmed clips across at least 3 reference clips), scattered single-clip competing peaks are skipped up front and only multi-clip competing clusters are checked; the whole day goes in doubt only when at least two clips confirm the same competing clock (within 2 seconds), fewer than 10 clean clips remain, or rivals exceed `max(3, clean // 5)`. Reference clip alignment is bounded to 1.2 s per linked step (2.4 s between unlinked clips), and clocks/recorders are re-checked after reference shifts.
+- **Files whose sound doesn't start together with their picture** were placed that much too late or too early. The difference is now included, also when it is only a few milliseconds; the report names a file from half a timeline frame on.
+- **Clocks that run apart in long takes** are now measured for clips that were matched by sound and overlap the reference camera for at least 4 minutes. The report gives clip name, size and timecode, and names the clips where it could not be measured, or at the start and end only. Clips are not cut or stretched.
+- **Two cameras of the same model** without a serial number are kept apart when their folders are named like cameras, when they recorded at the same time, or when they recorded the same sound. If the script can't tell, they stay one camera, and the report names the folders and clips. Unknown cameras are now grouped by the folder you made, not by `CLIP` or `DCIM`.
+- **One unreadable video clip** no longer takes away a separate recorder that another clip already matched. The report names the clip.
+- **One phone with two recording apps:** when every clip follows the clock of its own app, the report no longer warns about a clock that nobody uses. A warning about the clock of one app gives the name of that app.
+- **Cameras without any sound** are now named in the report: their sync comes from their clocks only.
+
+**Sound**
+
+- **Sound is only muted where the clip is silent itself, or where a better track has sound.** A better track that was silent, or a camera that paused for less than half a second, could leave a hole. Judged per quarter of a second by loudness; a track with only background noise (also after digital silence) doesn't mute a short answer on another track.
+- **Two microphones on the left and right channel both stay.** One channel is copied to both sides only when the other holds nothing of its own in the whole recording (silence, even hiss within 2 dB of background, or proven waveform leak for at least 2 seconds). Phone dual-mono tracks are checked the same way.
+- **Cuts in sound** no longer lose or duplicate a frame when the file's own frame rate differs from the timeline (e.g. 24 fps WAV on 25 fps). Every recorder overlap of at least one timeline frame is placed and checked against the requested range afterwards.
+- **Clips without a confirmed sync stay audible,** and the report gives the clip and timecode where you may hear double sound.
+
+**Files and report**
+
+- **A proxy with another extension** (`take.MP4` with `Proxy/take.mov`) is recognised by name, duration and recording time (when both files store one) and skipped, or used as fallback if the original can't be read or imported.
+- **Two recordings that only start the same** (e.g. a minute of silence) are no longer mistaken for duplicates (`filecmp` full comparison after 1 MiB prefilter).
+- **What Resolve placed is checked:** clip identity, start, length, enabled state and source file — including inside every multicam via FCPXML (recognising Resolve 21.2.2's `Angle ` prefix).
+- **A last camera that runs on for less than one timeline frame** no longer stops a multicam script.
+- **Short pauses without picture** (up to half a second) are listed with their timecode.
+- **A second report to share:** next to the full report there is now a `(to share)` copy with coded camera/clip names and stripped original file names, paths, library names, serial numbers and system errors.
+- **PLEASE CHECK** no longer says "Nothing." when files were skipped.
+- The four timeline scripts work again on Python 3.9.
+- **README:** promises that were too strong are corrected (sync, audible sound, drift, black stretches, proxies, privacy of the report).
+
+**Tested:** automated tests on Python 3.9 and 3.15 for macOS + live DaVinci Resolve Studio 21.2.2 benchmark on real multi-camera shoots (side-by-side against 1.0.2). Not yet tested on Windows.
+
 ## 1.0.2 — 2026-11-29
 
 Two small setup fixes, found while answering a viewer's question about FFmpeg on Windows.
